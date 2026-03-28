@@ -4,6 +4,7 @@ import MatchCard from "./components/MatchCard";
 import VoteSection from "./components/VoteSection";
 import ResultsChart from "./components/ResultsChart";
 import AIPrediction from "./components/AIPrediction";
+import Leaderboard from "./components/Leaderboard";
 import Login from "./components/Auth/Login";
 import Signup from "./components/Auth/Signup";
 import { fetchMatches, logout } from "./api";
@@ -90,6 +91,7 @@ export default function App() {
   });
   const [isLoginView, setIsLoginView] = useState(true);
   const [isAuthForced, setIsAuthForced] = useState(false);
+  const [activeTab, setActiveTab] = useState("matches"); // matches | leaderboard
 
   useEffect(() => {
     fetchMatches().then((res) => {
@@ -139,8 +141,38 @@ export default function App() {
       <Navbar user={user} onLogout={handleLogout} onLoginClick={() => setIsAuthForced(true)} />
 
       <div className="container">
-        {/* Match Selector Tabs */}
-        {!loading && matches.length > 0 && (
+        {/* Main Navigation Tabs */}
+        <div style={{ display: 'flex', gap: 12, marginBottom: 28 }}>
+           <button 
+             onClick={() => setActiveTab("matches")}
+             style={{ 
+               flex: 1, padding: '14px', borderRadius: 16, border: '1px solid var(--c-border)',
+               background: activeTab === 'matches' ? 'var(--c-primary)' : 'var(--c-surface)',
+               color: activeTab === 'matches' ? '#000' : 'var(--c-text)',
+               fontWeight: 800, fontSize: 13, cursor: 'pointer', transition: 'all 0.2s ease',
+               boxShadow: activeTab === 'matches' ? '0 8px 16px var(--c-primary-soft)' : 'none'
+             }}
+           >
+             🔥 Current Matches
+           </button>
+           <button 
+             onClick={() => setActiveTab("leaderboard")}
+             style={{ 
+                flex: 1, padding: '14px', borderRadius: 16, border: '1px solid var(--c-border)',
+                background: activeTab === 'leaderboard' ? 'var(--c-primary)' : 'var(--c-surface)',
+                color: activeTab === 'leaderboard' ? '#000' : 'var(--c-text)',
+                fontWeight: 800, fontSize: 13, cursor: 'pointer', transition: 'all 0.2s ease',
+                boxShadow: activeTab === 'leaderboard' ? '0 8px 16px var(--c-primary-soft)' : 'none'
+             }}
+           >
+             🏆 Leaderboard
+           </button>
+        </div>
+
+        {activeTab === 'matches' ? (
+          <>
+            {/* Match Selector Tabs */}
+            {!loading && matches.length > 0 && (
           <div className="match-tabs" role="tablist">
             {matches.map((m, i) => (
               <button
@@ -234,16 +266,34 @@ export default function App() {
             </div>
           </div>
         )}
-      </div>
+      </>
+    ) : (
+      <Leaderboard />
+    )}
+  </div>
 
       <footer className="footer">
+        <div className="footer-legal" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))', gap: 32, marginBottom: 40, textAlign: 'left', padding: '0 20px' }}>
+          <div>
+            <h4 style={{ color: 'var(--c-text)', fontSize: 16, marginBottom: 12 }}>⚖️ Legal & Disclaimer</h4>
+            <p style={{ color: 'var(--c-text-muted)', fontSize: 13, lineHeight: '1.6' }}>
+              <strong>IPL Predict 2026</strong> is a fan-driven opinion poll and predictor application. It is provided for entertainment purposes only.
+            </p>
+          </div>
+          <div>
+            <h4 style={{ color: 'var(--c-text)', fontSize: 16, marginBottom: 12 }}>🚫 No Real Money</h4>
+            <p style={{ color: 'var(--c-text-muted)', fontSize: 13, lineHeight: '1.6' }}>
+              This platform does not involve real money, betting, or gambling. No prizes or monetary gains are offered for correct predictions.
+            </p>
+          </div>
+          <div>
+            <h4 style={{ color: 'var(--c-text)', fontSize: 16, marginBottom: 12 }}>🏏 Fair Play</h4>
+            <p style={{ color: 'var(--c-text-muted)', fontSize: 13, lineHeight: '1.6' }}>
+              We are not affiliated with the BCCI, IPL, or any of its teams. All trademarks and logos are the property of their respective owners.
+            </p>
+          </div>
+        </div>
         <p>IPL Predict 2026 · Free fan opinion poll · No money involved</p>
-        {/* <p style={{ marginTop: 4 }}>
-          Built with ❤️ using MERN Stack ·{" "}
-          <a href="https://github.com" target="_blank" rel="noreferrer">
-            GitHub
-          </a>
-        </p> */}
       </footer>
     </>
   );

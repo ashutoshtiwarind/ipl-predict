@@ -122,3 +122,15 @@ export async function fetchAIPrediction(matchId) {
     return { success: false, message: error.message };
   }
 }
+
+/**
+ * Fetch top users for the leaderboard.
+ */
+export async function fetchLeaderboard() {
+  try {
+    const res = await fetch(`${BASE_URL}/users/leaderboard`);
+    return await res.json();
+  } catch (error) {
+    return { success: false, leaderboard: [] };
+  }
+}
